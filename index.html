@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Formulario Multipágina</title>
+
+<style>
+body{
+font-family:Arial;
+background:#f4f4f4;
+padding:30px;
+}
+
+.container{
+background:white;
+padding:25px;
+border-radius:10px;
+max-width:800px;
+margin:auto;
+box-shadow:0 0 10px rgba(0,0,0,.1);
+}
+
+.page{
+display:none;
+}
+
+.page.active{
+display:block;
+}
+
+input{
+padding:8px;
+margin:5px;
+width:220px;
+}
+
+button{
+padding:10px 15px;
+margin:5px;
+cursor:pointer;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+margin-top:10px;
+}
+
+th,td{
+border:1px solid #ccc;
+padding:8px;
+text-align:center;
+}
+
+pre{
+background:#222;
+color:#0f0;
+padding:15px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<!-- PAGINA 1 -->
+<div class="page active" id="page1">
+<h2>Página 1 - Datos Personales</h2>
+
+<input id="nombre" placeholder="Nombre">
+<input id="apellido" placeholder="Apellido"><br>
+
+<input id="cedula" placeholder="Cédula">
+<input id="edad" placeholder="Edad"><br>
+
+<input id="direccion" placeholder="Dirección">
+<input id="telefono" placeholder="Teléfono"><br>
+
+<button onclick="nextPage(2)">Siguiente</button>
+</div>
+
+<!-- PAGINA 2 -->
+<div class="page" id="page2">
+<h2>Página 2 - Familiares</h2>
+
+<input id="famNombre" placeholder="Nombre">
+<input id="famParentesco" placeholder="Parentesco">
+<input id="famEdad" placeholder="Edad">
+
+<button onclick="agregarFamiliar()">Agregar</button>
+
+<table id="tablaFamiliares">
+<tr><th>Nombre</th><th>Parentesco</th><th>Edad</th></tr>
+</table>
+
+<button onclick="prevPage(1)">Atrás</button>
+<button onclick="nextPage(3)">Siguiente</button>
+</div>
+
+<!-- PAGINA 3 -->
+<div class="page" id="page3">
+<h2>Página 3 - Condiciones</h2>
+
+<input id="enfermedad" placeholder="Enfermedad">
+<input id="tiempo" placeholder="Tiempo">
+
+<button onclick="agregarCondicion()">Agregar</button>
+
+<table id="tablaCondiciones">
+<tr><th>Enfermedad</th><th>Tiempo</th></tr>
+</table>
+
+<button onclick="prevPage(2)">Atrás</button>
+<button onclick="nextPage(4)">Siguiente</button>
+</div>
+
+<!-- PAGINA 4 -->
+<div class="page" id="page4">
+<h2>Página 4 - Internamientos</h2>
+
+<input id="fecha" type="date">
+<input id="centro" placeholder="Centro Médico">
+<input id="diag" placeholder="Diagnóstico">
+
+<button onclick="agregarInternamiento()">Agregar</button>
+
+<table id="tablaInternamientos">
+<tr><th>Fecha</th><th>Centro</th><th>Diagnóstico</th></tr>
+</table>
+
+<button onclick="prevPage(3)">Atrás</button>
+<button onclick="mostrarResumen()">Finalizar</button>
+</div>
+
+<!-- PAGINA 5 -->
+<div class="page" id="page5">
+<h2>Página 5 - Datos Registrados</h2>
+
+<pre id="resultado"></pre>
+
+<button onclick="guardar()">Grabar</button>
+<button onclick="editar()">Editar</button>
+</div>
+
+</div>
+
+<script>
+
+let datos = {
+personales:{},
+familiares:[],
+condiciones:[],
+internamientos:[]
+};
+
+function nextPage(num){
+document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+document.getElementById("page"+num).classList.add("active");
+}
+
+function prevPage(num){
+nextPage(num);
+}
+
+function agregarFamiliar(){
+let nombre = famNombre.value;
+let parentesco = famParentesco.value;
+let edad = famEdad.value;
+
+datos.familiares.push({nombre,parentesco,edad});
+
+tablaFamiliares.innerHTML += `
+<tr>
+<td>${nombre}</td>
+<td>${parentesco}</td>
+<td>${edad}</td>
+</tr>`;
+}
+
+function agregarCondicion(){
+let enfermedad = document.getElementById("enfermedad").value;
+let tiempo = document.getElementById("tiempo").value;
+
+datos.condiciones.push({enfermedad,tiempo});
+
+tablaCondiciones.innerHTML += `
+<tr>
+<td>${enfermedad}</td>
+<td>${tiempo}</td>
+</tr>`;
+}
+
+function agregarInternamiento(){
+let fecha = document.getElementById("fecha").value;
+let centro = document.getElementById("centro").value;
+let diagnostico = document.getElementById("diag").value;
+
+datos.internamientos.push({fecha,centro,diagnostico});
+
+tablaInternamientos.innerHTML += `
+<tr>
+<td>${fecha}</td>
+<td>${centro}</td>
+<td>${diagnostico}</td>
+</tr>`;
+}
+
+function mostrarResumen(){
+
+datos.personales = {
+nombre:nombre.value,
+apellido:apellido.value,
+cedula:cedula.value,
+edad:edad.value,
+direccion:direccion.value,
+telefono:telefono.value
+};
+
+resultado.textContent = JSON.stringify(datos,null,2);
+
+nextPage(5);
+}
+
+function guardar(){
+localStorage.setItem("registro",JSON.stringify(datos));
+alert("Registro guardado");
+}
+
+function editar(){
+let guardado = localStorage.getItem("registro");
+
+if(guardado){
+datos = JSON.parse(guardado);
+alert("Datos cargados para editar");
+nextPage(1);
+}
+}
+
+</script>
+
+</body>
+</html>
